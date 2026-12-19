@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToolShare Wear-or-Damage Court</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#eef2ff}
+main{max-width:920px;margin:auto;padding:48px 20px}
+h1{font-size:42px;line-height:1.05}.card{background:#151c33;border:1px solid #2a3760;border-radius:16px;padding:24px;margin:20px 0}
+label{display:block;margin:14px 0 6px;color:#b9c6ff}input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #35457a;background:#0d1430;color:#fff}
+button{background:#7c5cff;color:white;border:0;border-radius:999px;padding:13px 22px;font-weight:700;cursor:pointer;margin-top:18px}
+a{color:#9fd8ff}pre{white-space:pre-wrap;background:#070b18;padding:16px;border-radius:12px;overflow:auto}
+.badge{display:inline-block;background:#1d2a52;border-radius:999px;padding:6px 12px;margin-right:8px}
+</style>
+</head>
+<body>
+<main>
+<p><span class="badge">GenLayer Intelligent Contract</span><span class="badge">Peer-to-peer tool lending</span></p>
+<h1>ToolShare Wear-or-Damage Court</h1>
+<p>When a borrowed tool comes back scratched, who pays? This court compares baseline handover evidence with return evidence and lets GenLayer validators judge normal wear, pre-existing wear, misuse, missing accessories, or insufficient evidence, with a deposit share capped by what both parties agreed.</p>
+<div class="card">
+<h2>Deployed contract</h2>
+<p><code>0x0ff18Aa27761091b72a213b2c0513c5c41f1F3Ec</code></p>
+<p><a href="https://explorer-studio.genlayer.com/address/0x0ff18Aa27761091b72a213b2c0513c5c41f1F3Ec">View on GenLayer Explorer</a> · <a href="https://studio.genlayer.com/">Open GenLayer Studio</a> · <a href="https://github.com/lyantran/toolshare-wear-or-damage-court">Source code</a></p>
+</div>
+<div class="card">
+<h2>Prepare a case</h2>
+<p>Fill the case, then copy the generated <code>open_case</code> payload into Studio to call the contract. Evidence pages are treated as untrusted data by the contract prompt.</p>
+<label>Case ID<input id="case_id" value="saw-001"></label>
+<label>Item<input id="item" value="Circular saw"></label>
+<label>Lender<input id="lender" placeholder="0x..."></label>
+<label>Borrower<input id="borrower" placeholder="0x..."></label>
+<label>Deposit cap (basis points)<input id="cap" type="number" value="5000"></label>
+<label>Baseline evidence URL<input id="baseline" placeholder="https://..."></label>
+<label>Return evidence URL<input id="returned" placeholder="https://..."></label>
+<label>Lender claim<textarea id="claim">Guard chipped during the loan.</textarea></label>
+<label>Borrower defense<textarea id="defense">The chip was already there at handover.</textarea></label>
+<button onclick="build()">Build open_case payload</button>
+<pre id="out">Your payload will appear here.</pre>
+</div>
+<div class="card">
+<h2>Verdict rubric</h2>
+<ul><li><b>PRE_EXISTING</b> — already visible in baseline evidence, share 0</li><li><b>NORMAL_WEAR</b> — wear consistent with stated use, share 0</li><li><b>MISUSE</b> — breakage or use outside the stated purpose</li><li><b>MISSING_ACCESSORY</b> — listed accessory not returned</li><li><b>INSUFFICIENT_EVIDENCE</b> — uncertainty is priced, not rewarded</li></ul>
+</div>
+</main>
+<script>
+function v(id){return document.getElementById(id).value}
+function build(){
+  const payload={method:"open_case",args:[v("case_id"),v("item"),v("lender"),v("borrower"),Number(v("cap")),v("baseline"),v("returned"),v("claim"),v("defense")]};
+  document.getElementById("out").textContent=JSON.stringify(payload,null,2);
+}
+</script>
+</body>
+</html>
