@@ -26,16 +26,20 @@ a{color:#9fd8ff}pre{white-space:pre-wrap;background:#070b18;padding:16px;border-
 </div>
 <div class="card">
 <h2>Prepare a case</h2>
-<p>Fill the case, then copy the generated <code>open_case</code> payload into Studio to call the contract. Evidence pages are treated as untrusted data by the contract prompt.</p>
+<p>Evidence is bound to the case by id, party, amount, sha256 and canonical URL; validators verify the hash before judging. Claim/defense text is hashed in your browser — only sha256 commitments go on-chain.</p>
 <label>Case ID<input id="case_id" value="saw-001"></label>
-<label>Item<input id="item" value="Circular saw"></label>
-<label>Lender<input id="lender" placeholder="0x..."></label>
-<label>Borrower<input id="borrower" placeholder="0x..."></label>
+<label>Subject ID<input id="subject_id" value="circular-saw-7"></label>
+<label>Lender ID (address)<input id="lender" placeholder="0x..."></label>
+<label>Borrower ID (address)<input id="borrower" placeholder="0x..."></label>
+<label>Deposit amount (minor units)<input id="amount" type="number" value="50000"></label>
+<label>Currency<input id="currency" value="USD"></label>
 <label>Deposit cap (basis points)<input id="cap" type="number" value="5000"></label>
-<label>Baseline evidence URL<input id="baseline" placeholder="https://..."></label>
-<label>Return evidence URL<input id="returned" placeholder="https://..."></label>
-<label>Lender claim<textarea id="claim">Guard chipped during the loan.</textarea></label>
-<label>Borrower defense<textarea id="defense">The chip was already there at handover.</textarea></label>
+<label>Baseline evidence canonical URL<input id="baseline" placeholder="https://evidence.example.com/saw-001/baseline"></label>
+<label>Baseline evidence sha256<input id="baseline_sha" placeholder="hex sha256 of the page body"></label>
+<label>Return evidence canonical URL<input id="returned" placeholder="https://evidence.example.com/saw-001/return"></label>
+<label>Return evidence sha256<input id="returned_sha" placeholder="hex sha256 of the page body"></label>
+<label>Lender claim (hashed in your browser, never sent raw)<textarea id="claim">Guard chipped during the loan.</textarea></label>
+<label>Borrower defense (hashed in your browser, never sent raw)<textarea id="defense">The chip was already there at handover.</textarea></label>
 <button onclick="build()">Build open_case payload</button>
 <pre id="out">Your payload will appear here.</pre>
 </div>
@@ -45,9 +49,18 @@ a{color:#9fd8ff}pre{white-space:pre-wrap;background:#070b18;padding:16px;border-
 </div>
 </main>
 <script>
-function v(id){return document.getElementById(id).value}
-function build(){
-  const payload={method:"open_case",args:[v("case_id"),v("item"),v("lender"),v("borrower"),Number(v("cap")),v("baseline"),v("returned"),v("claim"),v("defense")]};
+function v(id){return document.getElementById(id).value.trim()}
+async function sha256(text){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function build(){
+  const amount=Number(v("amount")),currency=v("currency"),caseId=v("case_id");
+  const manifest=[
+    {evidence_id:"ev-1",role:"baseline",party_id:v("lender"),case_id:caseId,amount_minor:amount,currency,sha256:v("baseline_sha"),canonical_url:v("baseline")},
+    {evidence_id:"ev-2",role:"return",party_id:v("borrower"),case_id:caseId,amount_minor:amount,currency,sha256:v("returned_sha"),canonical_url:v("returned")}
+  ];
+  const payload={method:"open_case",args:[caseId,v("subject_id"),await sha256(v("subject_id")),v("lender"),v("borrower"),amount,currency,Number(v("cap")),JSON.stringify(manifest),await sha256(v("claim")),await sha256(v("defense"))]};
   document.getElementById("out").textContent=JSON.stringify(payload,null,2);
 }
 </script>
