@@ -1,0 +1,30 @@
+name: unzip
+on:
+  push:
+    paths:
+      - '*.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract archive
+        run: |
+          set -e
+          mkdir -p /tmp/extracted
+          unzip -o toolshare-fixed.zip -d /tmp/extracted
+          count=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$count" = "1" ] && [ -d "$(find /tmp/extracted -mindepth 1 -maxdepth 1)" ]; then
+            src=$(find /tmp/extracted -mindepth 1 -maxdepth 1)
+          else
+            src=/tmp/extracted
+          fi
+          cp -a "$src"/. .
+          rm -f toolshare-fixed.zip .github/workflows/unzip.yml
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m "Update ToolShare source"
+          git push
